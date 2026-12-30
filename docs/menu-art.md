@@ -1,10 +1,10 @@
 # Arte do menu
 
-Arquivo: public/assets/textures/menu-beach.png
+Arquivo ativo: `public/assets/textures/menu-beach-pixel.png`.
+Gerado com a ferramenta integrada de imagem em 30/12/2026. A imagem anterior `menu-beach.png` foi preservada e deixou de ser usada.
 
-Gerada com a ferramenta integrada de imagens. Conchas interativas e onda são gráficos vetoriais/CSS implementados no jogo, sem áudio.
+Prompt: Create a game background asset: original 16-bit pixel art Greek beach viewed from above, landscape 1536x1024. Crisp square pixels, limited warm sand and turquoise/teal palette, no gradients or painterly brushstrokes. Ocean along upper third with stepped white foam shoreline, broad uncluttered golden sand across middle and lower two thirds for menu overlay. Small shells, pebbles and starfish at edges, dark rocky coast in far left bottom corner, a little coastal greenery far right edge. Warm afternoon adventurous mythological atmosphere. No text, no letters, no UI, no characters, no watermark. This is a production pixel-art game title screen background.
 
-Prompt usado:
-Use case: stylized-concept. Asset type: fullscreen background art for a playable Greek mythology seaside adventure game main menu, landscape 16:9. Top-down view of a beautiful Mediterranean beach, painterly high quality game art with tactile golden sand, turquoise seawater and delicate white foam along the upper left edge. Mostly empty sunlit sand in the center and right 75% for overlaying real game title and shell buttons. Small scattered natural shells and pebbles only at extreme edges, a partially buried ancient bronze trident at the far right edge, subtle Greek ruins shadow in bottom left. Warm late afternoon light, sophisticated atmospheric illustration, not a website. No text, no letters, no logos, no interface, no buttons. Keep center clean.
+Interface e cenário do museu são desenhados em código. O museu usa formas alinhadas a pixels e uma paleta fixa; o canvas desativa suavização. O menu respeita prefers-reduced-motion.
 
-Validação: npm run build passou (TypeScript + Vite). Aviso de tamanho do pacote Babylon; carregamento adiado até Iniciar. Servidor local bloqueado com EPERM neste ambiente; validação visual e de interações no navegador pendente.
+O menu inclui uma onda de abertura de 3,2 segundos, com espuma em degraus e recuo em passos. A animação se repete ao voltar do museu; não intercepta cliques e fica desativada em prefers-reduced-motion.

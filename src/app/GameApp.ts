@@ -1,111 +1,79 @@
-import type { Engine } from '@babylonjs/core';
-import type { SceneManager } from '../game/systems/SceneManager';
+import type Phaser from 'phaser';
 import { chapters } from '../content/chapters';
 
-const shell = `<svg class="shell-art" viewBox="0 0 260 190" aria-hidden="true"><defs><radialGradient id="pearl" cx="50%" cy="90%" r="90%"><stop stop-color="#d4a175"/><stop offset=".35" stop-color="#f5dbc0"/><stop offset=".8" stop-color="#fff2db"/><stop offset="1" stop-color="#e2b18a"/></radialGradient></defs><path fill="url(#pearl)" stroke="#a77c56" stroke-width="2" d="M103 166 Q78 180 74 161 L66 146 Q38 146 38 122 Q13 114 24 91 Q5 68 30 54 Q25 28 54 27 Q65 5 88 18 Q106 -2 130 13 Q155 -2 174 18 Q198 5 208 29 Q237 29 231 54 Q254 70 236 91 Q247 116 222 123 Q220 148 195 146 L186 162 Q182 180 157 166 Q130 181 103 166Z"/><g fill="none" stroke="#b88664" stroke-opacity=".35" stroke-width="2"><path d="M130 161 Q58 95 30 54M130 161 Q80 76 54 27M130 161 Q108 77 88 18M130 161V14M130 161Q153 77 174 18M130 161Q180 76 208 29M130 161Q201 95 231 54M130 161Q69 119 24 91M130 161Q191 119 236 91"/></g></svg>`;
+const shell = `<svg class="shell-icon" viewBox="0 0 24 20" aria-hidden="true" shape-rendering="crispEdges"><path fill="#b17850" d="M8 0h8v2h4v2h2v4h2v6h-4v2h-4v4H8v-4H4v-2H0V8h2V4h2V2h4Z"/><path fill="#ffe1a0" d="M8 2h8v2h4v4h2v4h-4v2h-4v4h-4v-4H6v-2H2V8h2V4h4Z"/><path fill="#d79f68" d="M11 2h2v13h-2ZM6 5h2v5h2v4H8v-3H6ZM16 5h2v6h-2v3h-2v-4h2Z"/></svg>`;
 
 export class GameApp {
-  private engine: Engine | null = null;
-  private scenes: SceneManager | null = null;
-  private lifetime = new AbortController();
+  private game: Phaser.Game | null = null;
   private screen = new AbortController();
-  private loading = false;
   private disposed = false;
-  private readonly resize = () => this.engine?.resize();
-
+  private loading = false;
   constructor(private root: HTMLElement) {}
-
-  async start(): Promise<void> {
-    window.addEventListener('resize', this.resize, { signal: this.lifetime.signal });
-    this.showMenu(true);
-  }
-
-  private resetScreen(): void {
+  async start(): Promise<void> { this.showMenu(); }
+  private reset(): void {
     this.screen.abort();
     this.screen = new AbortController();
-    this.engine?.stopRenderLoop();
-    this.scenes?.dispose();
-    this.engine?.dispose();
-    this.engine = null;
-    this.scenes = null;
+    this.game?.destroy(true);
+    this.game = null;
+    this.root.replaceChildren();
   }
-
-  private showMenu(intro = false): void {
-    this.resetScreen();
-    this.root.innerHTML = `
-      <section class="beach-menu ${intro ? 'arrival' : ''}" aria-label="Menu principal">
-        <div class="shore-glimmer" aria-hidden="true"></div>
-        <div class="sea-wash" aria-hidden="true"><svg viewBox="0 0 1600 240" preserveAspectRatio="none"><path d="M0 0H1600V130Q1440 220 1280 145T960 145T640 145T320 145T0 145Z"/></svg></div>
-        <div class="menu-content">
-          <div class="title-mark" aria-hidden="true">♆</div>
-          <h1><span>Percy Jackson</span><small>E OS OLIMPIANOS</small></h1>
-          <div class="title-rule" aria-hidden="true"><i></i> ◆ <i></i></div>
-          <nav class="shell-menu" aria-label="Escolha sua aventura">
-            <button class="shell-button primary" data-action="start">${shell}<span>Iniciar</span></button>
-            <button class="shell-button" data-action="help">${shell}<span>Como jogar</span></button>
-            <button class="shell-button" data-action="chapters">${shell}<span>Capítulos</span></button>
-          </nav>
-        </div>
-        <p class="shore-note">O mar está chamando.</p>
-        <dialog class="parchment" aria-labelledby="dialog-title"><button class="close-dialog" aria-label="Fechar">×</button><div class="dialog-body"></div></dialog>
-        <p class="menu-status" role="status"></p>
-      </section>`;
+  private showMenu(): void {
+    this.reset();
+    this.root.innerHTML = `<section class="beach-menu" aria-label="Menu principal">
+      <div class="sea-sparkles" aria-hidden="true"></div>
+      <div class="pixel-wave" aria-hidden="true"><div class="wave-ripples"></div><svg class="wave-foam" viewBox="0 0 320 48" preserveAspectRatio="none" shape-rendering="crispEdges"><path fill="#d6f4d9" d="M0 0H320V24H304V32H288V28H272V36H248V40H224V32H200V36H176V44H152V36H128V40H104V32H80V36H56V28H32V32H16V24H0Z"/><path fill="#80cec0" d="M0 0H320V16H304V24H288V20H272V28H248V32H224V24H200V28H176V36H152V28H128V32H104V24H80V28H56V20H32V24H16V16H0Z"/><path fill="#2996a0" d="M0 0H320V8H304V16H288V12H272V20H248V24H224V16H200V20H176V28H152V20H128V24H104V16H80V20H56V12H32V16H16V8H0Z"/></svg></div>
+      <header class="menu-top"><span>PJO <b>◆</b> AVENTURA EM PIXELS</span><span>VERSÃO 0.2</span></header>
+      <main class="menu-content"><p class="eyebrow">UMA JORNADA ENTRE DEUSES E MONSTROS</p>
+      <div class="trident" aria-hidden="true">♆</div><h1>PERCY<br>JACKSON</h1><p class="subtitle">E OS OLIMPIANOS</p>
+      <div class="ornament">━━━━ ◆ ━━━━</div>
+      <nav class="shell-menu" aria-label="Escolha sua aventura">
+      <button class="shell-button primary" data-action="start">${shell}<span>INICIAR JORNADA</span><small>01 · O passeio escolar</small></button>
+      <div class="secondary-menu"><button class="shell-button" data-action="help">${shell}COMO JOGAR</button><button class="shell-button" data-action="chapters">${shell}CAPÍTULOS</button></div>
+      </nav><p class="shore-note">O mar está chamando.</p></main>
+      <footer class="menu-bottom"><span>CAPÍTULO I · O LADRÃO DE RAIOS</span><span>EXPLORAR · DESCOBRIR · ENFRENTAR</span></footer>
+      <dialog aria-labelledby="dialog-title"><button class="close-dialog" aria-label="Fechar">×</button><div class="dialog-body"></div></dialog><p class="menu-status" role="status"></p></section>`;
     const signal = this.screen.signal;
     this.root.querySelector('[data-action="start"]')!.addEventListener('click', () => void this.launch(), { signal });
-    this.root.querySelector('[data-action="help"]')!.addEventListener('click', () => this.openDialog('help'), { signal });
-    this.root.querySelector('[data-action="chapters"]')!.addEventListener('click', () => this.openDialog('chapters'), { signal });
-    const dialog = this.root.querySelector('dialog')!;
-    dialog.querySelector('.close-dialog')!.addEventListener('click', () => dialog.close(), { signal });
-    dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } }, { signal });
+    for (const view of ['help', 'chapters'] as const) this.root.querySelector(`[data-action="${view}"]`)!.addEventListener('click', () => this.openDialog(view), { signal });
+    this.root.querySelector('.close-dialog')!.addEventListener('click', () => this.root.querySelector('dialog')!.close(), { signal });
   }
-
   private openDialog(view: 'help' | 'chapters'): void {
     const dialog = this.root.querySelector('dialog')!;
     const body = dialog.querySelector('.dialog-body')!;
-    if (view === 'help') {
-      body.innerHTML = `<p class="overline">ANTES DA JORNADA</p><h2 id="dialog-title">Como jogar</h2><p>Seu primeiro destino é o museu.</p><dl class="controls"><div><dt>Arrastar</dt><dd>Olhar ao redor do cenário</dd></div><div><dt>Rolar / pinçar</dt><dd>Aproximar ou afastar a câmera</dd></div><div><dt>Esc / Menu</dt><dd>Voltar para esta praia</dd></div></dl><p class="small-note">Por enquanto, você pode conhecer o cenário. A movimentação de Percy e as missões chegam na próxima etapa.</p>`;
-    } else {
-      body.innerHTML = `<p class="overline">CINCO LIVROS · UMA JORNADA</p><h2 id="dialog-title">Capítulos</h2><div class="chapter-list">${chapters.map((chapter, i) => `<button class="chapter" ${i ? 'disabled' : 'data-museum'}><span class="chapter-number">${['I', 'II', 'III', 'IV', 'V'][i]}</span><span><strong>${chapter.title}</strong><small>${i ? 'Em breve' : 'O passeio escolar · Explorar cenário'}</small></span><span aria-hidden="true">${i ? '◇' : '→'}</span></button>`).join('')}</div>`;
-      body.querySelector('[data-museum]')!.addEventListener('click', () => void this.launch(), { once: true });
-    }
+    body.innerHTML = view === 'help'
+      ? `<p class="eyebrow">ANTES DA JORNADA</p><h2 id="dialog-title">Como jogar</h2><p>Explore o museu e descubra suas exposições.</p><dl><dt>WASD / Setas</dt><dd>Movimentar Percy</dd><dt>E / Espaço</dt><dd>Examinar uma exposição próxima</dd><dt>Esc / Menu</dt><dd>Voltar à praia</dd></dl><p>No celular, use o direcional e o botão de interação.</p><p class="small-note">Esta primeira parte é de exploração. Confrontos laterais e a viagem de carro com Sally chegam nas próximas etapas.</p>`
+      : `<p class="eyebrow">CINCO LIVROS · UMA JORNADA</p><h2 id="dialog-title">Capítulos</h2><div class="chapter-list">${chapters.map((c,i)=>`<button class="chapter" ${i ? 'disabled' : 'data-museum'}><span class="chapter-number">0${i+1}</span><span><strong>${c.title}</strong><small>${i ? 'Em breve' : 'Museu · Exploração disponível'}</small></span><span>${i ? '◇' : '→'}</span></button>`).join('')}</div>`;
+    body.querySelector('[data-museum]')?.addEventListener('click', () => void this.launch(), { once: true });
     dialog.showModal();
   }
-
   private async launch(): Promise<void> {
     if (this.loading || this.disposed) return;
     this.loading = true;
     this.root.querySelector('dialog')?.close();
-    const status = this.root.querySelector<HTMLElement>('[role="status"]');
-    if (status) status.textContent = 'A caminho do museu…';
-    this.root.querySelectorAll<HTMLButtonElement>('.shell-button').forEach(button => { button.disabled = true; });
+    this.root.querySelector('[role="status"]')!.textContent = 'A caminho do museu…';
     try {
-      const [{ Engine }, { SceneManager }] = await Promise.all([import('@babylonjs/core/Engines/engine'), import('../game/systems/SceneManager')]);
+      const [{ default: Phaser }, { MuseumScene }] = await Promise.all([import('phaser'), import('../game/scenes/MuseumScene')]);
       if (this.disposed) return;
-      if (!Engine.isSupported()) throw new Error('WebGL indisponível');
-      this.resetScreen();
-      this.root.innerHTML = `<section class="game-screen"><canvas tabindex="0" aria-label="Museu tridimensional"></canvas><div class="game-location"><small>O LADRÃO DE RAIOS</small><h2>O passeio escolar</h2></div><button class="return-menu">☰ <span>Menu</span></button></section>`;
-      const canvas = this.root.querySelector('canvas')!;
-      this.engine = new Engine(canvas, true, { stencil: true }, true);
-      this.engine.setHardwareScalingLevel(Math.max(1, window.devicePixelRatio / 1.5));
-      this.scenes = new SceneManager(this.engine, canvas);
-      this.scenes.load('museum');
-      this.engine.runRenderLoop(() => this.scenes?.render());
-      this.root.querySelector('.return-menu')!.addEventListener('click', () => this.showMenu(), { signal: this.screen.signal });
-      window.addEventListener('keydown', event => { if (event.key === 'Escape') this.showMenu(); }, { signal: this.screen.signal });
-      canvas.focus();
+      this.reset();
+      this.root.innerHTML = `<section class="game-screen"><div class="game-objective" role="status">EXPLORE A GALERIA · 0/3</div><button class="return-menu" aria-label="Voltar ao menu" title="Voltar ao menu (Esc)">☰</button><div id="game-stage" aria-label="Museu em pixel art, visão de cima"></div><div class="touch-controls" aria-label="Controles de movimento"><div class="dpad"><button data-key="up" aria-label="Cima">▲</button><button data-key="left" aria-label="Esquerda">◀</button><button data-key="down" aria-label="Baixo">▼</button><button data-key="right" aria-label="Direita">▶</button></div><button data-key="interact" aria-label="Examinar">E</button></div><div class="exhibit-dialog" role="status" hidden></div></section>`;
+      const scene = new MuseumScene();
+      this.game = new Phaser.Game({ type: Phaser.AUTO, parent: 'game-stage', width: this.root.clientWidth, height: window.innerHeight, backgroundColor: '#a7a381', pixelArt: true, roundPixels: true, antialias: false, scale: { mode: Phaser.Scale.RESIZE }, scene: [scene], callbacks: { postBoot: game => { game.canvas.setAttribute('aria-label','Percy no museu; mova com WASD ou setas e examine com E.'); game.canvas.tabIndex = 0; game.canvas.focus(); } } });
+      const signal = this.screen.signal;
+      this.root.querySelector('.return-menu')!.addEventListener('click', () => this.showMenu(), { signal });
+      window.addEventListener('keydown', e => { if (e.key === 'Escape') this.showMenu(); }, { signal });
+      this.root.querySelectorAll<HTMLButtonElement>('[data-key]').forEach(button => {
+        const key = button.dataset.key!;
+        const release = () => scene.setTouch(key, false);
+        button.addEventListener('pointerdown', e => { button.setPointerCapture(e.pointerId); scene.setTouch(key, true); }, { signal });
+        button.addEventListener('pointerup', release, { signal });
+        button.addEventListener('pointercancel', release, { signal });
+        button.addEventListener('lostpointercapture', release, { signal });
+      });
+      window.addEventListener('blur', () => scene.clearInput(), { signal });
     } catch (error) {
-      if (this.disposed) return;
-      this.showMenu();
-      this.root.querySelector('[role="status"]')!.textContent = 'Não foi possível abrir o museu. Verifique a conexão e a aceleração gráfica do navegador.';
+      if (!this.disposed) { this.showMenu(); this.root.querySelector('[role="status"]')!.textContent = 'Não foi possível abrir o museu. Tente novamente.'; }
       console.error(error);
-    } finally {
-      this.loading = false;
-    }
+    } finally { this.loading = false; }
   }
-
-  dispose(): void {
-    this.disposed = true;
-    this.lifetime.abort();
-    this.resetScreen();
-  }
+  dispose(): void { this.disposed = true; this.reset(); }
 }

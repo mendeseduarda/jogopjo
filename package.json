@@ -1,7 +1,7 @@
 {
   "name": "jogopjo",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -9,6 +9,11 @@
     "build": "npm run check && vite build",
     "preview": "vite preview --host 127.0.0.1"
   },
-  "dependencies": { "@babylonjs/core": "^8.0.0" },
-  "devDependencies": { "typescript": "~5.7.3", "vite": "^6.4.1" }
+  "devDependencies": {
+    "typescript": "~5.7.3",
+    "vite": "^6.4.1"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  }
 }

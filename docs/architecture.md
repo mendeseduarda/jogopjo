@@ -1,18 +1,19 @@
-# Arquitetura e escopo inicial
+# Arquitetura e direção
 
-GameApp controla o ciclo de vida do motor e da interface. SceneManager cria e descarta ambientes. Cada fábrica de cena recebe o motor e o canvas, sem assumir responsabilidade pelo loop global. A cena é proprietária de suas malhas, materiais, luzes e câmeras.
+TypeScript + Phaser 3 + Vite substituem o Babylon.js. GameApp monta a interface HTML acessível e importa o motor apenas ao iniciar o museu. Ao voltar ao menu, destrói o jogo e cancela os eventos da tela. MuseumScene usa canvas redimensionável em tela inteira (RESIZE), cenário de 800 × 608, pixelArt e arredondamento de câmera. O zoom acompanha a proporção da tela e os limites da câmera ficam dentro do museu, evitando bordas vazias. Cabeçalho e rodapé externos foram removidos.
 
-O museu atual é um blockout: volumes simples para experimentar escala e enquadramento. A câmera orbital serve para inspecionar o cenário; não é o controle final do jogador.
+A movimentação é normalizada nas diagonais e usa delta limitado para não atravessar obstáculos após pausa. Colisões usam o retângulo dos pés; o cenário é feito com tiles e formas em coordenadas inteiras. Textos das exposições são inseridos como texto no DOM. Não há áudio.
 
-## Crescimento por etapas
+## Implementado
 
-1. Museu: personagem, câmera, colisões e entrada de teclado/toque.
-2. Interações: objetos selecionáveis, diálogos originais e objetivos.
-3. Primeiro encontro: espada, esquiva e inimigo de teste.
-4. Transição para escola, Montauk e colina.
-5. Acampamento como base explorável.
-6. Persistência local versionada e missões por capítulo.
+Praia em pixel art, catálogo de capítulos, instruções, museu explorável, movimento com teclado/toque, câmera, colisões, interação com três exposições e progresso temporário. Reiniciar o museu reinicia a exploração.
 
-Cada região será carregada separadamente. Recursos pesados deverão ser carregados sob demanda, com indicação de progresso e descarte ao sair. Começar sem multiplayer, contas ou backend. O layout se adapta ao celular, mas jogabilidade móvel e desempenho real ainda precisam ser desenvolvidos e testados.
+## Próximas etapas acordadas
 
-Diálogos, missões, inventário e salvamento deverão virar módulos quando usados pela primeira fase; não há implementações vazias simulando essas funcionalidades nesta base.
+1. Refinar sprites direcionais, NPCs, diálogos e sequência do passeio escolar.
+2. Confrontos em cena lateral dedicada, barras de vida no topo e retorno à exploração.
+3. Viagem com Sally: carro visto de cima, obstáculos e monstros na pista até o acampamento.
+4. Ampliar o acampamento e a progressão dos cinco capítulos.
+5. Salvamento local versionado.
+
+Combate e direção são planejamento, não modos disponíveis. Ainda não há contas, backend ou multiplayer.
