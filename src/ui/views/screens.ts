@@ -87,18 +87,20 @@ export const helpView = /* HTML */ `
     <dd>Movimentar Percy</dd>
     <dt>E / Espaço</dt>
     <dd>Conversar, examinar e avançar diálogos</dd>
+    <dt>A/D · J · K</dt>
+    <dd>No combate: mover, atacar e esquivar. Setas, Espaço e Shift também funcionam.</dd>
     <dt>Esc / Menu</dt>
     <dd>Voltar à praia</dd>
   </dl>
   <p>No celular, use o direcional e o botão de interação.</p>
   <p class="small-note">
-    Esta primeira parte é de exploração. Confrontos laterais e a viagem de carro com Sally
-    chegam nas próximas etapas.
+    O passeio inclui exploração e combate. Você pode recuar da sala e voltar depois. A
+    viagem com Sally fica para outra fase.
   </p>
 `;
 function chapterButton(chapter: (typeof chapters)[number], index: number): string {
   const available = index === 0;
-  const status = available ? 'Museu · Exploração disponível' : 'Em breve';
+  const status = available ? 'Museu · Fase 1' : 'Em breve';
 
   return /* HTML */ `
     <button class="chapter" ${available ? 'data-museum' : 'disabled'}>
@@ -137,6 +139,20 @@ export const gameView = /* HTML */ `
       </div>
       <button data-key="interact" aria-label="Examinar">E</button>
     </div>
+    <section
+      class="phase-complete"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="phase-complete-title"
+      hidden
+    >
+      <p class="eyebrow">CAPÍTULO I · FASE 1</p>
+      <h2 id="phase-complete-title">Passeio escolar concluído</h2>
+      <p>Dodds foi derrotada. Percy encontrou Grover e voltou ao grupo.</p>
+      <p data-exhibit-count></p>
+      <p>A próxima parada será a escola Yancy. Continua em uma próxima fase.</p>
+      <button data-complete-menu>Voltar à praia</button>
+    </section>
     <section class="exhibit-dialog" role="dialog" aria-label="Conversa" hidden>
       <strong data-speaker></strong>
       <p data-dialogue-text></p>

@@ -69,3 +69,30 @@ test('porta continua marcada após a introdução enquanto o confronto está pen
   assert.equal(quest.enterSideRoom(), true);
   assert.equal(quest.stage, 'combat-ready');
 });
+
+test('somente vitória permite a conversa final e a saída da fase', () => {
+  const quest = new MuseumQuest();
+  assert.equal(quest.winCombat(), false);
+  assert.equal(quest.complete('exit'), false);
+  for (const action of ['grover', 'brunner', 'nancy', 'dodds'] as const)
+    quest.complete(action);
+  quest.enterSideRoom();
+  assert.equal(quest.winCombat(), false);
+  quest.complete('room');
+  quest.leaveSideRoom();
+  assert.equal(quest.winCombat(), false);
+  assert.equal(quest.complete('grover-final'), false);
+  assert.equal(quest.complete('exit'), false);
+  quest.enterSideRoom();
+  assert.equal(quest.winCombat(), true);
+  assert.equal(quest.stage, 'return-grover');
+  assert.equal(quest.isInSideRoom, false);
+  assert.equal(quest.defeatedDodds, true);
+  assert.equal(quest.doddsWaiting, false);
+  assert.equal(quest.complete('exit'), false);
+  assert.equal(quest.complete('grover-final'), true);
+  assert.equal(quest.complete('exit'), true);
+  assert.equal(quest.stage, 'completed');
+  assert.equal(quest.complete('exit'), false);
+  assert.equal(quest.winCombat(), false);
+});
