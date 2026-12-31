@@ -98,7 +98,11 @@ export class MuseumScene extends Phaser.Scene {
 
   private createNpcs(): void {
     for (const definition of museumNpcs) {
-      if (definition.id === 'dodds' && this.quest.doddsWaiting) continue;
+      if (
+        definition.id === 'dodds' &&
+        (this.quest.doddsWaiting || this.quest.defeatedDodds)
+      )
+        continue;
       const character = new PixelCharacter(
         this,
         definition.x,
@@ -165,6 +169,12 @@ export class MuseumScene extends Phaser.Scene {
       });
     }
     if (!this.inSideRoom) {
+      options.push({
+        x: 400,
+        y: 532,
+        label: 'SAIR DO MUSEU',
+        action: () => this.tryFinishPhase(),
+      });
       for (const exhibit of exhibits) {
         options.push({
           x: exhibit.x,
@@ -216,12 +226,17 @@ export class MuseumScene extends Phaser.Scene {
   }
 
   private talkTo(id: NpcId): void {
-    const action: QuestAction = this.inSideRoom && id === 'dodds' ? 'room' : id;
+    if (this.inSideRoom && id === 'dodds' && this.quest.stage === 'combat-ready') {
+      this.startCombat();
+      return;
+    }
+    let action: QuestAction = this.inSideRoom && id === 'dodds' ? 'room' : id;
+    if (id === 'grover' && this.quest.stage === 'return-grover') action = 'grover-final';
     if (this.quest.target !== action) {
       const name = museumNpcs.find((npc) => npc.id === id)!.name;
       const text =
         this.quest.stage === 'combat-ready'
-          ? 'O confronto será implementado na próxima etapa. Você chegou ao final da exploração disponível.'
+          ? 'Dodds está esperando na sala reservada. Ainda preciso resolver isso.'
           : `Ainda tenho algo para fazer: ${this.quest.objective.toLowerCase()}.`;
       this.dialogue.open([{ speaker: name, text }]);
       return;
@@ -230,11 +245,54 @@ export class MuseumScene extends Phaser.Scene {
       this.quest.complete(action);
       if (action === 'dodds') this.moveDoddsToDoor();
       if (action === 'room') {
-        // Contrato de entrada para a futura cena; nenhum combate fictício é executado.
-        this.registry.set('combatHandoff', combatHandoff);
+        this.startCombat();
       }
       this.refreshObjective();
     });
+  }
+
+  private startCombat(): void {
+    if (this.quest.stage !== 'combat-ready' || !this.inSideRoom) return;
+    this.controls?.clear();
+    this.prompt.setVisible(false);
+    this.input.keyboard!.enabled = false;
+    this.scene.launch(combatHandoff.scene, {
+      onReturn: (victory: boolean) => this.returnFromCombat(victory),
+    });
+    this.scene.sleep();
+  }
+
+  private returnFromCombat(victory: boolean): void {
+    this.input.keyboard!.enabled = true;
+    this.controls?.clear();
+    if (victory && this.quest.winCombat()) {
+      this.clearRoom();
+      this.map = drawMuseum(this);
+      this.createNpcs();
+      this.player.view.setPosition(sideRoomDoor.x - 28, sideRoomDoor.y);
+    }
+    this.fitCamera();
+    this.refreshObjective();
+    this.game.canvas.focus();
+  }
+
+  private tryFinishPhase(): void {
+    if (!this.quest.complete('exit')) {
+      this.dialogue.open([
+        {
+          speaker: 'Percy',
+          text: 'Ainda não posso ir embora. ' + this.quest.objective + '.',
+        },
+      ]);
+      return;
+    }
+    this.controls?.clear();
+    this.refreshObjective();
+    const panel = document.querySelector<HTMLElement>('.phase-complete')!;
+    panel.querySelector('[data-exhibit-count]')!.textContent =
+      `${this.quest.examinedCount} de 3 exposições examinadas`;
+    panel.hidden = false;
+    panel.querySelector<HTMLButtonElement>('button')!.focus();
   }
 
   private moveDoddsToDoor(): void {
@@ -306,8 +364,12 @@ export class MuseumScene extends Phaser.Scene {
 
   private updateMarker(): void {
     const target = this.quest.navigationTarget;
-    const npc = this.npcs.get(target === 'room' ? 'dodds' : (target as NpcId));
-    if (target === 'door')
+    const npcId =
+      target === 'room' ? 'dodds' : target === 'grover-final' ? 'grover' : target;
+    const npc = this.npcs.get(npcId as NpcId);
+    if (target === 'exit') {
+      this.marker.setPosition(400, 498).setVisible(true);
+    } else if (target === 'door')
       this.marker.setPosition(sideRoomDoor.x, sideRoomDoor.y - 38).setVisible(true);
     else if (npc)
       this.marker
@@ -317,7 +379,7 @@ export class MuseumScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number): void {
-    if (!this.controls || !this.player) return;
+    if (!this.controls || !this.player || this.quest.stage === 'completed') return;
     const interact = this.controls.consumeInteraction();
     this.updateMarker();
     if (this.transitioning) return;

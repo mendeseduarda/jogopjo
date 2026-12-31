@@ -53,6 +53,21 @@ export const museumDialogues: Record<string, DialogueLine[]> = {
       text: 'Não vamos discutir isso na frente da turma. A porta fica à direita.',
     },
   ],
+  'grover-final': [
+    {
+      speaker: 'Percy',
+      text: 'Grover, você viu a senhora Dodds? Ela estava comigo na outra sala.',
+    },
+    {
+      speaker: 'Grover',
+      text: 'Dodds? Percy… vamos encontrar os outros. Estão esperando na saída.',
+    },
+    { speaker: 'Percy', text: 'Você sabe de alguma coisa. Eu vi o que aconteceu.' },
+    {
+      speaker: 'Grover',
+      text: 'Eu acredito que você viu algo. Mas este não é um bom lugar para conversar. Fique perto de mim.',
+    },
+  ],
   room: [
     {
       speaker: 'Percy',
@@ -63,9 +78,5 @@ export const museumDialogues: Record<string, DialogueLine[]> = {
       text: 'Você ainda acha que esta é apenas uma visita ao museu?',
     },
     { speaker: 'Percy', text: 'Tem alguma coisa errada… Os olhos dela. As mãos…' },
-    {
-      speaker: 'Jogo',
-      text: 'A exploração chegou ao ponto do primeiro confronto. A luta será desenvolvida na próxima etapa; o passeio ainda não foi concluído.',
-    },
   ],
 };

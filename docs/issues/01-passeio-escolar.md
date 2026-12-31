@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Transformar o museu em uma fase narrativa de exploração em pixel art, com visão de cima, conversas e objetivos sequenciais. O passeio apresenta Percy, Grover, o professor Brunner, Nancy e a senhora Dodds e prepara o primeiro confronto.
+Transformar o museu em uma fase narrativa de exploração em pixel art, com visão de cima, conversas e objetivos sequenciais. O passeio apresenta Percy, Grover, o professor Brunner, Nancy e a senhora Dodds e inclui o primeiro confronto e o encerramento do passeio.
 
 ## Fluxo da fase
 
@@ -12,8 +12,8 @@ Transformar o museu em uma fase narrativa de exploração em pixel art, com vis�
 4. Dodds chama Percy para conversar; depois segue até a porta à direita.
 5. O jogador acompanha Dodds e entra na sala reservada, com transição para um ambiente mais escuro.
 6. Uma conversa na sala prepara a revelação de Dodds e entrega o ponto de entrada para o combate.
-7. **Etapa futura, em branch própria:** confronto lateral, barras de vida, ataque, esquiva e reinício no encontro após derrota.
-8. **Após integrar o combate:** retorno à galeria, conversa com Grover e saída do museu para concluir a fase.
+7. confronto lateral, barras de vida, ataque, esquiva e reinício no encontro após derrota.
+8. retorno à galeria, conversa com Grover e saída do museu para concluir a fase.
 
 As três exposições são opcionais e não bloqueiam a história. As falas são originais para o jogo.
 
@@ -27,26 +27,26 @@ As três exposições são opcionais e não bloqueiam a história. As falas são
 - [x] Interagir fora da sequência não pula objetivos nem libera a porta antes da hora.
 - [x] Exposições opcionais preservadas.
 - [x] Dodds se desloca até a porta e a sala reservada pode ser acessada no momento correto.
-- [x] Exploração termina em um ponto explícito de integração do combate, sem simular vitória.
+- [x] Exploração inicia o combate; somente a vitória libera o encerramento.
 - [x] Código separado em conteúdo, cenário, personagem, controles, progressão e interface.
 - [x] Formatação multilinha e comando de formatação disponíveis.
 
-## Pendências — combate e encerramento
+## Critérios de aceite — combate e encerramento
 
-- [ ] Criar a branch `feat/museum-combat` a partir da exploração revisada e commitada.
-- [ ] Implementar transformação visual de Dodds e entrega da espada.
-- [ ] Implementar arena lateral, vida, ataques e esquiva.
-- [ ] Adicionar derrota e nova tentativa a partir do encontro.
-- [ ] Retornar à exploração após a vitória.
-- [ ] Implementar conversa final e saída com “Passeio escolar concluído”.
+- [x] Manter exploração, combate e encerramento na branch `feat/fase-1-museu`.
+- [x] Implementar transformação visual de Dodds e introdução da espada por diálogo.
+- [x] Implementar arena lateral, vida, ataques e esquiva.
+- [x] Adicionar derrota e nova tentativa a partir do encontro.
+- [x] Retornar à exploração após a vitória.
+- [x] Implementar conversa final e saída com “Passeio escolar concluído”.
 
 ## Limites desta entrega
 
-Sem combate, vitória, salvamento persistente ou viagem de carro. Voltar ao menu reinicia o passeio. O checkpoint `before-dodds` é somente um contrato para a integração futura, não um save implementado. A duração de 10–15 minutos é uma meta para a fase completa, não uma duração validada desta etapa.
+Sem salvamento persistente ou viagem de carro. Voltar ao menu ou recarregar a página reinicia o passeio. A nova tentativa reinicia o combate com vida cheia e preserva a exploração apenas durante a sessão. A duração de 10–15 minutos é uma meta para a fase completa, não uma duração validada desta etapa.
 
 ## Validação
 
-`npm run build`, `npm test` e `npm run format:check`. Testes de progressão cobrem sequência, bloqueio de saltos, interação repetida e exposições opcionais. Conferir também o percurso completo no navegador.
+`npm run build`, `npm test` e `npm run format:check`. Testes de progressão cobrem sequência, bloqueio de saltos, interação repetida e exposições opcionais. Percurso completo validado no navegador: entrada, conversas, recuo pela porta, confronto, derrota/nova tentativa, pausa, vitória, conversa final e saída. Os testes de combate cobrem alcance, dano, esquiva, limites da arena e resultados.
 
 ## Retorno livre ao museu
 

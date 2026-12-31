@@ -49,10 +49,12 @@ export class GameApp {
     this.root.querySelector('dialog')?.close();
     this.root.querySelector('[role="status"]')!.textContent = 'A caminho do museu…';
     try {
-      const [{ default: Phaser }, { MuseumScene }] = await Promise.all([
-        import('phaser'),
-        import('../game/scenes/MuseumScene'),
-      ]);
+      const [{ default: Phaser }, { MuseumScene }, { DoddsCombatScene }] =
+        await Promise.all([
+          import('phaser'),
+          import('../game/scenes/MuseumScene'),
+          import('../game/scenes/DoddsCombatScene'),
+        ]);
       if (this.disposed) return;
       this.reset();
       this.root.innerHTML = gameView;
@@ -67,7 +69,7 @@ export class GameApp {
         roundPixels: true,
         antialias: false,
         scale: { mode: Phaser.Scale.RESIZE },
-        scene: [scene],
+        scene: [scene, new DoddsCombatScene()],
         callbacks: {
           postBoot: (game) => {
             game.canvas.setAttribute(
@@ -81,12 +83,20 @@ export class GameApp {
       });
       const signal = this.screen.signal;
       this.root
-        .querySelector('.return-menu')!
-        .addEventListener('click', () => this.showMenu(), { signal });
+        .querySelectorAll('.return-menu, [data-complete-menu]')
+        .forEach((button) => {
+          button.addEventListener('click', () => this.showMenu(), { signal });
+        });
       window.addEventListener(
         'keydown',
         (e) => {
-          if (e.key === 'Escape') this.showMenu();
+          if (e.key !== 'Escape') return;
+          if (this.game?.scene.isActive('museum-combat')) {
+            const combat = this.game.scene.getScene('museum-combat') as InstanceType<
+              typeof DoddsCombatScene
+            >;
+            combat.togglePause();
+          } else this.showMenu();
         },
         { signal },
       );
@@ -105,7 +115,23 @@ export class GameApp {
         button.addEventListener('pointercancel', release, { signal });
         button.addEventListener('lostpointercapture', release, { signal });
       });
-      window.addEventListener('blur', () => scene.clearInput(), { signal });
+      const pauseIfUnfocused = () => {
+        scene.clearInput();
+        if (this.game?.scene.isActive('museum-combat')) {
+          const combat = this.game.scene.getScene('museum-combat') as InstanceType<
+            typeof DoddsCombatScene
+          >;
+          combat.pauseOnBlur();
+        }
+      };
+      window.addEventListener('blur', pauseIfUnfocused, { signal });
+      document.addEventListener(
+        'visibilitychange',
+        () => {
+          if (document.hidden) pauseIfUnfocused();
+        },
+        { signal },
+      );
     } catch (error) {
       if (!this.disposed) {
         this.showMenu();

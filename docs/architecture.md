@@ -22,7 +22,7 @@ TypeScript + Phaser 3 + Vite. O museu usa canvas em tela inteira, câmera de aco
 
 A interação abre uma conversa. Somente a última confirmação chama `MuseumQuest.complete`. A máquina de estados rejeita ações fora de ordem. Durante conversas, o movimento fica pausado. Exposições são opcionais e não alteram a etapa narrativa.
 
-Ao entrar na sala reservada, a mesma cena substitui cenário e NPCs, preservando a missão. O ponto final desta entrega é `combat-ready`; o jogo não marca vitória nem conclusão do passeio. `combatHandoff` descreve o futuro encontro, ainda sem cena de combate.
+Ao entrar na sala reservada, a mesma cena substitui cenário e NPCs, preservando a missão. Em `combat-ready`, a exploração é suspensa e `DoddsCombatScene` inicia o confronto lateral. Recuar ou perder não avança a missão. A vitória libera `return-grover`; concluir a conversa final libera `leave-museum` e a saída marca `completed`.
 
 O encerramento remove eventos e destrói o Phaser. Voltar ao menu descarta o progresso da sessão.
 
@@ -30,6 +30,16 @@ O encerramento remove eventos e destrói o Phaser. Voltar ao menu descarta o pro
 
 Use nomes descritivos, funções com responsabilidade definida e blocos multilinha. `npm run format` aplica o Prettier e `npm run format:check` verifica a formatação. `npm run build` verifica TypeScript. `npm test` testa a progressão sem navegador, com Node.js 22.18+ (ou 24).
 
-## Próxima branch
+## Combate
 
-A exploração permanece na `main`, conforme o fluxo atual. Depois de revisar e commitar esta etapa, criar `feat/museum-combat` a partir desse commit; não criar a branch antes, para evitar que a base dela deixe de incluir a exploração.
+- `CombatModel.ts`: regras puras de alcance, dano, recarga, esquiva e estados de Dodds.
+- `CombatArt.ts`: cenário lateral, transformação, espada e partículas de vitória.
+- `CombatControls.ts`: teclado e toque.
+- `CombatHud.ts`: barras de vida, instruções, pausa, derrota e vitória.
+- `DoddsCombatScene.ts`: integra essas partes e devolve o resultado ao museu.
+
+A derrota permite reiniciar apenas o encontro. A pausa e a perda de foco suspendem a simulação. O progresso fica em memória; recarregar a página ou voltar ao menu reinicia o passeio.
+
+## Branch
+
+Exploração, combate e encerramento pertencem à mesma branch `feat/fase-1-museu`, com PR para `main`.

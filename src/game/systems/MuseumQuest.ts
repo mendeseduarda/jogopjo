@@ -5,9 +5,13 @@ export type QuestStage =
   | 'follow-dodds'
   | 'enter-room'
   | 'confront-dodds'
-  | 'combat-ready';
+  | 'combat-ready'
+  | 'return-grover'
+  | 'leave-museum'
+  | 'completed';
 
-export type QuestAction = 'grover' | 'brunner' | 'nancy' | 'dodds' | 'door' | 'room';
+export type QuestAction =
+  'grover' | 'brunner' | 'nancy' | 'dodds' | 'door' | 'room' | 'grover-final' | 'exit';
 
 const steps: Record<
   QuestStage,
@@ -43,7 +47,18 @@ const steps: Record<
     action: 'room',
     next: 'combat-ready',
   },
-  'combat-ready': { objective: 'Primeiro confronto · próxima etapa' },
+  'combat-ready': { objective: 'Enfrente Dodds na sala reservada' },
+  'return-grover': {
+    objective: 'Volte a conversar com Grover',
+    action: 'grover-final',
+    next: 'leave-museum',
+  },
+  'leave-museum': {
+    objective: 'Encontre a saída e volte ao grupo',
+    action: 'exit',
+    next: 'completed',
+  },
+  completed: { objective: 'Passeio escolar concluído' },
 };
 
 /** Estado da história separado da renderização. Só avança ao concluir uma interação. */
@@ -74,6 +89,17 @@ export class MuseumQuest {
 
   get doddsWaiting(): boolean {
     return this.current === 'confront-dodds' || this.current === 'combat-ready';
+  }
+
+  get defeatedDodds(): boolean {
+    return ['return-grover', 'leave-museum', 'completed'].includes(this.current);
+  }
+
+  winCombat(): boolean {
+    if (this.current !== 'combat-ready' || !this.insideRoom) return false;
+    this.current = 'return-grover';
+    this.insideRoom = false;
+    return true;
   }
 
   get canEnterSideRoom(): boolean {
