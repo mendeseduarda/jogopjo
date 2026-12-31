@@ -13,18 +13,31 @@ npm run dev
 
 Abra a URL exibida pelo Vite. `npm run build` verifica TypeScript e gera `dist`; `npm run preview` serve o build.
 
-## Primeira parte disponível
+## Primeira fase em desenvolvimento
 
-- Menu de praia em pixel art, com Iniciar, Como jogar e Capítulos.
-- Museu visto de cima, Percy controlável, câmera de acompanhamento e colisões com objetos e limites.
-- Três exposições para examinar, com textos originais e indicador de exploração.
-- Teclado: WASD/setas para andar, E/Espaço para examinar, Esc para voltar ao menu.
-- Direcional e botão E em dispositivos com ponteiro de toque.
-- Apenas o museu do primeiro capítulo está disponível. A exploração não é salva ao sair.
+Menu com praia e onda em pixel art. O museu ocupa toda a tela e tem colisões, NPCs e objetivos sequenciais: Grover → Brunner → Nancy → Dodds → sala reservada. As exposições continuam opcionais.
+
+- WASD/setas: mover; E/Espaço: conversar, examinar e avançar falas.
+- Toque: direcional, E e botão Continuar nas conversas.
+- Esc/menu: voltar à praia e reiniciar o progresso da sessão.
+- A exploração termina antes do combate, ainda não implementado.
+
+Leia [a especificação da fase](docs/issues/01-passeio-escolar.md) e [o mapa dos arquivos](docs/architecture.md).
+
+## Qualidade do código
+
+```bash
+npm run format
+npm run format:check
+npm test
+npm run build
+```
+
+Os testes usam Node.js 22.18+ ou 24. A configuração do Prettier mantém o código multilinha e consistente.
 
 ## Direção do projeto
 
-Cinco capítulos, um por livro. Exploração vista de cima; confrontos em visão lateral com barras de vida no topo; viagem ao acampamento dirigindo o carro de Sally, visto de cima, desviando de obstáculos e monstros. Combate, direção, NPCs, missões narrativas e salvamento ainda não estão implementados.
+Cinco capítulos, um por livro. Exploração vista de cima; confrontos em visão lateral com barras de vida no topo; viagem ao acampamento dirigindo o carro de Sally, visto de cima, desviando de obstáculos e monstros. Combate, direção, encerramento após a luta e salvamento persistente ainda não estão implementados.
 
 ## Organização
 

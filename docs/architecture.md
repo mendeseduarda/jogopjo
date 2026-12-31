@@ -1,19 +1,35 @@
-# Arquitetura e direção
+# Arquitetura
 
-TypeScript + Phaser 3 + Vite substituem o Babylon.js. GameApp monta a interface HTML acessível e importa o motor apenas ao iniciar o museu. Ao voltar ao menu, destrói o jogo e cancela os eventos da tela. MuseumScene usa canvas redimensionável em tela inteira (RESIZE), cenário de 800 × 608, pixelArt e arredondamento de câmera. O zoom acompanha a proporção da tela e os limites da câmera ficam dentro do museu, evitando bordas vazias. Cabeçalho e rodapé externos foram removidos.
+TypeScript + Phaser 3 + Vite. O museu usa canvas em tela inteira, câmera de acompanhamento e pixel art. A interface do menu e as conversas usam HTML.
 
-A movimentação é normalizada nas diagonais e usa delta limitado para não atravessar obstáculos após pausa. Colisões usam o retângulo dos pés; o cenário é feito com tiles e formas em coordenadas inteiras. Textos das exposições são inseridos como texto no DOM. Não há áudio.
+## Onde alterar cada parte
 
-## Implementado
+| Arquivo                                 | Responsabilidade                                                           |
+| --------------------------------------- | -------------------------------------------------------------------------- |
+| `src/app/GameApp.ts`                    | Ciclo de vida do jogo, navegação, eventos da tela e carregamento do Phaser |
+| `src/ui/views/screens.ts`               | HTML do menu, instruções, capítulos e tela do jogo                         |
+| `src/ui/styles.css`                     | Aparência, onda e layout responsivo                                        |
+| `src/ui/DialoguePanel.ts`               | Exibição e avanço manual das falas                                         |
+| `src/content/museum.ts`                 | Exposições, NPCs, posições e contrato para o combate                       |
+| `src/content/museumDialogues.ts`        | Falas originais das conversas                                              |
+| `src/game/systems/MuseumQuest.ts`       | Sequência de objetivos, sem dependência do Phaser                          |
+| `src/game/input/ExplorationControls.ts` | Teclado, toque e consumo de interações                                     |
+| `src/game/entities/PixelCharacter.ts`   | Desenho e animação básica dos personagens                                  |
+| `src/game/world/MuseumMap.ts`           | Desenho da galeria, sala reservada e obstáculos                            |
+| `src/game/scenes/MuseumScene.ts`        | Integração da exploração, NPCs, colisões, câmera e transição de sala       |
 
-Praia em pixel art, catálogo de capítulos, instruções, museu explorável, movimento com teclado/toque, câmera, colisões, interação com três exposições e progresso temporário. Reiniciar o museu reinicia a exploração.
+## Regras de progresso
 
-## Próximas etapas acordadas
+A interação abre uma conversa. Somente a última confirmação chama `MuseumQuest.complete`. A máquina de estados rejeita ações fora de ordem. Durante conversas, o movimento fica pausado. Exposições são opcionais e não alteram a etapa narrativa.
 
-1. Refinar sprites direcionais, NPCs, diálogos e sequência do passeio escolar.
-2. Confrontos em cena lateral dedicada, barras de vida no topo e retorno à exploração.
-3. Viagem com Sally: carro visto de cima, obstáculos e monstros na pista até o acampamento.
-4. Ampliar o acampamento e a progressão dos cinco capítulos.
-5. Salvamento local versionado.
+Ao entrar na sala reservada, a mesma cena substitui cenário e NPCs, preservando a missão. O ponto final desta entrega é `combat-ready`; o jogo não marca vitória nem conclusão do passeio. `combatHandoff` descreve o futuro encontro, ainda sem cena de combate.
 
-Combate e direção são planejamento, não modos disponíveis. Ainda não há contas, backend ou multiplayer.
+O encerramento remove eventos e destrói o Phaser. Voltar ao menu descarta o progresso da sessão.
+
+## Estilo e validação
+
+Use nomes descritivos, funções com responsabilidade definida e blocos multilinha. `npm run format` aplica o Prettier e `npm run format:check` verifica a formatação. `npm run build` verifica TypeScript. `npm test` testa a progressão sem navegador, com Node.js 22.18+ (ou 24).
+
+## Próxima branch
+
+A exploração permanece na `main`, conforme o fluxo atual. Depois de revisar e commitar esta etapa, criar `feat/museum-combat` a partir desse commit; não criar a branch antes, para evitar que a base dela deixe de incluir a exploração.
